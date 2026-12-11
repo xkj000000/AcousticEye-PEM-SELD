@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="720" viewBox="0 0 520 720">
+  <style>
+    text { font-family: SimHei, sans-serif; }
+    .dim { stroke: #666; stroke-width: 1.2; }
+    .pcb { fill: #1a5c2a; stroke: #0f3a1a; stroke-width: 2; }
+    .mic { fill: #d4af37; stroke: #8a6d1a; stroke-width: 2; }
+    .pad { fill: #c0c0c0; stroke: #666; }
+    .label { font-size: 14px; fill: #111; }
+    .label-big { font-size: 18px; font-weight: bold; fill: #111; }
+  </style>
+  <rect x="0" y="0" width="520" height="720" fill="#fafafa"/>
+
+  <!-- 比例 1cm = 16px；阵列中心 (200, 500)；+y 方向朝上（y 减小） -->
+
+  <!-- 长臂 PCB：宽 8mm=13px，从头部顶边 y=460 向上到 D 麦中心 y=100 -->
+  <rect class="pcb" x="194" y="100" width="13" height="360" />
+  <!-- 头部 PCB 5x5cm = 80x80px -->
+  <rect class="pcb" x="160" y="460" width="80" height="80" />
+  <!-- 头部与臂交接加强 -->
+  <rect class="pcb" x="194" y="452" width="13" height="16" />
+
+  <!-- A: (-2.5, 0)cm -->
+  <circle class="mic" cx="160" cy="500" r="9"/>
+  <text class="label" x="128" y="524">A (ch1)</text>
+  <!-- B: (+2.5, 0)cm -->
+  <circle class="mic" cx="240" cy="500" r="9"/>
+  <text class="label" x="244" y="524">B (ch2)</text>
+  <!-- C: (0, +2.5)cm = 中心上方 40px，头部顶边 -->
+  <circle class="mic" cx="200" cy="460" r="9"/>
+  <text class="label" x="208" y="456">C (ch3)</text>
+  <!-- D: (0, +25)cm = 中心上方 400px，臂端 -->
+  <circle class="mic" cx="200" cy="100" r="9"/>
+  <text class="label" x="212" y="96">D (ch4) 扩展麦</text>
+
+  <!-- ES7210 位置示意（头部中心偏右） -->
+  <rect class="pad" x="212" y="478" width="22" height="22" rx="2"/>
+  <text class="label" x="206" y="524">ES7210</text>
+
+  <!-- 连接器示意（头部底边） -->
+  <rect class="pad" x="170" y="544" width="60" height="8" rx="2"/>
+  <text class="label" x="150" y="576">8P 连接器（3.3V/GND/SDA/SCL/MCLK/BCLK/WS/DIN）</text>
+
+  <!-- 尺寸标注：A-B 间距 5cm -->
+  <line class="dim" x1="160" y1="548" x2="240" y2="548"/>
+  <line class="dim" x1="160" y1="544" x2="160" y2="552"/>
+  <line class="dim" x1="240" y1="544" x2="240" y2="552"/>
+  <text class="label" x="184" y="566">5cm</text>
+
+  <!-- 尺寸标注：C-D 间距 22.5cm（臂长） -->
+  <line class="dim" x1="260" y1="460" x2="260" y2="100" stroke-dasharray="5 4"/>
+  <text class="label" x="268" y="286">22.5cm（臂长）</text>
+
+  <!-- 尺寸标注：D 到中心 25cm -->
+  <line class="dim" x1="300" y1="500" x2="300" y2="100" stroke-dasharray="5 4"/>
+  <text class="label" x="308" y="306">25cm（D 到中心）</text>
+
+  <!-- 头部尺寸 -->
+  <line class="dim" x1="160" y1="448" x2="240" y2="448"/>
+  <text class="label" x="168" y="440">头部 5cm×5cm</text>
+
+  <!-- 臂宽标注 -->
+  <line class="dim" x1="160" y1="120" x2="194" y2="120"/>
+  <text class="label" x="128" y="126">8mm</text>
+
+  <!-- 标题 -->
+  <text class="label-big" x="120" y="640">四麦阵列板 V2 —— 3+1 非对称布局（方向 + 曲率测距）</text>
+  <text class="label" x="120" y="666">A/B 间距 5cm 同 V1；C-D 同轴（长臂），D 到中心 25cm；接口与 V1 完全一致</text>
+</svg>

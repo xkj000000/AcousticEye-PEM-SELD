@@ -1,0 +1,9 @@
+{
+  "mode": "geometric",
+  "wiener_enabled": false,
+  "fft_size": 1024,
+  "covariance_seconds": 0.3,
+  "loading": 0.2,
+  "max_weight_norm": 8,
+  "flat_target": true
+}

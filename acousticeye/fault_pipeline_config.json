@@ -1,0 +1,10 @@
+{
+  "window_seconds": 2.0,
+  "hop_seconds": 1.0,
+  "model_sample_rate": 48000,
+  "result_timeout_seconds": 30.0,
+  "alarm_hold_seconds": 5.0,
+  "max_pending": 64,
+  "publish_queue_size": 8,
+  "max_direction_spread_deg": 20.0
+}

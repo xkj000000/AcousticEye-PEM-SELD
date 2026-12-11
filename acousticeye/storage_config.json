@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "raw_cache_seconds": 60,
+  "normal_retention_seconds": 600,
+  "fault_retention_days": 7,
+  "unreviewed_retention_hours": 24,
+  "unreviewed_max_gb": 1,
+  "max_total_gb": 10,
+  "min_free_gb": 5,
+  "cleanup_interval_seconds": 60,
+  "save_full_raw": true,
+  "save_continuous_audio": false,
+  "log_rotate_mb": 8,
+  "log_backups": 3,
+  "auto_delete_enabled": true
+}

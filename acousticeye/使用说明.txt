@@ -1,0 +1,26 @@
+AcousticEye 使用说明
+项目位置：D:\AcousticEye
+
+平时只需要下面三个CMD：
+
+1. start_wifi_recording.cmd —— 开始声音采集、分离和保存
+   电脑和ESP32连接同一热点/路由器后双击。
+   连接成功后按BOOT开始，再按BOOT停止保存。
+   初次增强声音约50秒后输出，期间仍在采集。
+   录音保存在 recordings\managed\本场日期时间\sound_events\。
+
+2. configure_wifi.cmd —— 第一次配置或更换Wi-Fi
+   通过USB连接板子进行配网；配网完成后自动打开上面的录音入口。
+   日常录音传输走Wi-Fi，USB可以只负责供电。
+
+3. start_audio_visualization.cmd —— 查看声音波形、频谱和声谱图
+   默认“实时监测”每0.5秒检查更新，自动跟随新的BOOT录音。
+   查看已有录音请切换“录音回看”，不需要重新开始录音。
+   页面刷新更快，首次分离仍需等待学习与计算完成（此前约50秒）。
+
+使用前正常关闭旧接收器窗口，避免两个程序连接同一块板子。
+不要在文件仍保存时强制退出。声音处理方式和BOOT规则沿用现有默认版本。
+
+详细处理过程、文件位置：docs\signal_processing_pipeline.md
+方向增强试验参数：docs\direction_guided_separation.md
+构建及离线处理工具：tools\maintenance\（日常无需打开）

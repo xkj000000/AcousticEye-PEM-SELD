@@ -1,0 +1,7 @@
+{
+  "project": "https://github.com/introlab/odas",
+  "commit": "004cb824c6073771cb23cf9139f01e9d8581025b",
+  "license": "MIT",
+  "source_directory": "external/odas-upstream",
+  "port_scope": "Windows file/socket I/O and build compatibility; localization, tracking and separation sources unchanged"
+}

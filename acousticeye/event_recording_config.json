@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "pre_roll_seconds": 1.0,
+  "start_confirm_seconds": 0.1,
+  "silence_seconds": 1.5,
+  "data_gap_tolerance_seconds": 0.35,
+  "max_part_seconds": 10.0,
+  "transient_peak_dbfs": -30.0,
+  "transient_crest_db": 12.0,
+  "min_independent_fraction": 0.25
+}

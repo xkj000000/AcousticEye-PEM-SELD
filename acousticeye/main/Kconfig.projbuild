@@ -1,0 +1,8 @@
+menu "AcousticEye"
+config ACOUSTICEYE_MULTI_SOURCE
+    bool "Stream synchronized raw microphones for PC multi-source processing"
+    default y
+    help
+        Send four synchronized 48 kHz/16 bit channels to tools/record_sources.py.
+        Disable to restore onboard single-source enhancement and record_wav.py.
+endmenu

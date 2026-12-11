@@ -1,0 +1,6 @@
+# Optional experimental backend; use the isolated .venv-separation environment.
+numpy==2.5.5
+packaging==25.0
+ssspy==0.2.0
+threadpoolctl==3.6.0
+nara_wpe==0.0.11

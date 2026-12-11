@@ -1,0 +1,13 @@
+{
+  "window_seconds": 2.0,
+  "hop_seconds": 0.5,
+  "model_sample_rate": 48000,
+  "result_timeout_seconds": 30.0,
+  "alarm_hold_seconds": 1.5,
+  "max_pending": 256,
+  "publish_queue_size": 128,
+  "max_direction_spread_deg": 20.0,
+  "close_result_grace_seconds": 30.0,
+  "enable_fault_led": true,
+  "reference_led_offset_steps": 0
+}

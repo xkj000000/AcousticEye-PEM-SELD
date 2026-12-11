@@ -1,0 +1,21 @@
+{
+  "learn_start_seconds": 6,
+  "window_seconds": 12,
+  "update_seconds": 6,
+  "initial_iterations": 50,
+  "update_iterations": 5,
+  "bases": 8,
+  "fft_size": 2048,
+  "max_buffer_seconds": 60,
+  "activity_floor_dbfs": -60,
+  "activity_release_seconds": 0.2,
+  "dereverb_enabled": true,
+  "wpe_taps": 10,
+  "wpe_delay": 3,
+  "wpe_initial_iterations": 3,
+  "wpe_update_iterations": 1,
+  "use_odas_localization": true,
+  "gcc_diagnostics_enabled": true,
+  "direction_gate_enabled": true,
+  "direction_gate_minimum_gain": 0.06
+}

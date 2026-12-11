@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AcousticEye · 工业声学操作台</title>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="/workbench.css?v=console17"></head>
+<body data-mode="overview">
+<canvas class="dust" id="dustCanvas" aria-hidden="true"></canvas>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand-text">AcousticEye <b>PEM</b></span>
+  </div>
+  <p class="brand-sub">Listen · Locate</p>
+
+  <nav class="nav" aria-label="主工作区">
+    <p class="nav-title">现场运行</p>
+    <button class="tab" id="overviewMode" type="button" aria-pressed="true"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l3.6-3.6"/><circle cx="12" cy="14" r="1.1"/></svg>运行总览</button>
+    <button class="tab" id="liveMode" type="button" aria-pressed="false"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.5l2.4-6 4 12 2.4-6H21"/></svg>实时监测</button>
+    <button class="tab" id="archiveMode" type="button" aria-pressed="false"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 5.5V9H8"/><path d="M12 8.5V12l2.4 1.8"/></svg>记录与复核</button>
+    <p class="nav-title nav-group-title">调试与配置</p>
+    <button class="tab" id="deviceMode" type="button" aria-pressed="false"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></svg>设备与链路</button>
+    <button class="tab" id="modelsMode" type="button" aria-pressed="false"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 4.3L17 10l-4.3 1.7L11 16l-1.7-4.3L5 10l4.3-1.7z"/><path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>模型与诊断</button>
+    <button class="tab" id="settingsMode" type="button" aria-pressed="false"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="9.2" cy="16.5" r="2.2"/></svg>系统设置</button>
+  </nav>
+
+  <nav class="nav nav-anchors" aria-label="页面内导航">
+    <p class="nav-title">本页导航</p>
+    <div class="anchor-group" role="group" aria-label="页面内跳转">
+      <button type="button" class="anchor" data-jump="#detectionHero">检测总览</button>
+      <button type="button" class="anchor" data-jump="#trackingSection">故障追踪</button>
+      <button type="button" class="anchor" data-jump="#diagnostics">检测记录</button>
+      <button type="button" class="anchor" data-jump="#audioReview">音频与声谱</button>
+    </div>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="local"><span class="dot"></span>本机运行</div>
+    <p class="sidebar-note">关闭标签页不会中断录音，录完请回到本页点击「停止并保存」。</p>
+    <p class="sidebar-motto">听声辨位 · 见微知著</p>
+  </div>
+</aside>
+
+<div class="column">
+  <header class="statusbar">
+    <div class="statusbar-title">
+      <h1 id="pageTitle">运行总览</h1>
+      <p id="pageDescription">检查设备准备情况，查看当前结果并开始工作。</p>
+    </div>
+    <div class="statusbar-right">
+      <div class="status-cluster" role="group" aria-label="现场状态与链路">
+        <button type="button" class="status-chip" data-view="live" title="查看实时监测">
+          <span id="globalDetection" class="console-alert" role="status">未开始检测</span>
+          <i class="chip-go" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="status-chip" data-view="device" title="查看设备与链路">
+          <span class="service" id="service" role="status">连接本地监测服务…</span>
+          <i class="chip-go" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <section class="toolbar control-panel" id="controlPanel" aria-labelledby="controlTitle">
+    <div class="control-bar">
+      <div class="control-identity">
+        <h2 id="controlTitle">设备运行控制</h2>
+        <span class="pill" id="controlStatus" role="status">正在读取设备状态…</span>
+      </div>
+      <div class="run-context"><span id="runProfileLabel">下次连接配置</span><strong id="runProfile">正在读取…</strong><button type="button" class="subtle-button" data-ico="eye" data-view="models">查看模型配置</button></div>
+      <div class="control-actions seg" role="group" aria-label="运行控制">
+        <button class="primary" id="connectMonitor" type="button" data-ico="link" disabled>连接设备</button>
+        <button class="primary" id="recordMonitor" type="button" data-ico="record" hidden disabled>开始检测</button>
+        <button id="disconnectMonitor" type="button" data-ico="power" hidden disabled>断开监测</button>
+      </div>
+    </div>
+    <p id="controlMessage" class="control-message" role="status" hidden></p>
+    <details class="run-policy"><summary>方向指示条件</summary><p id="lampPolicy" class="control-message" role="status"></p></details>
+  </section>
+
+  <section id="overviewView" aria-labelledby="overviewTitle">
+    <div class="page-intro"><div><p class="section-kicker">从这里开始</p><h2 id="overviewTitle">现场运行总览</h2><p>先确认设备准备情况，再持续监测故障声音与方位。</p></div><button type="button" data-ico="search" data-view="device">检查设备与链路</button></div>
+    <div id="overviewDetectionSlot"><section id="detectionHero" class="detection-hero" data-state="waiting" aria-labelledby="detectionTitle">
+      <div class="detection-copy" role="status" aria-live="polite" aria-atomic="true">
+        <div class="detection-eyebrow"><span class="status-orb" aria-hidden="true"></span><span id="detectionMode">实时检测结果</span><span id="detectionScope" class="scope-badge">等待选择监测模式</span></div>
+        <h2 id="detectionTitle">等待监测</h2>
+        <div id="detectionFault" class="detection-fault-type" hidden><span>故障类型</span><strong id="detectionFaultType">故障类型待确认</strong></div>
+        <ul id="detectionFaultList" class="detection-fault-list" aria-label="各故障类型与方向" hidden></ul>
+        <p id="detectionMessage">启动监测并开始采集后，这里会突出显示正常或故障。</p>
+        <div class="detection-facts"><span id="detectionDirection">尚无故障方向</span><span id="detectionLamp">灯环待机</span></div>
+        <p id="detectionScopeNote" class="detection-scope-note">判断仅适用于当前模型的识别范围。</p>
+      </div>
+      <div class="direction-widget">
+        <div class="direction-dial" id="directionDial" role="img" aria-label="故障方向尚未确认">
+          <span class="dial-label dial-front">前 90°</span><span class="dial-label dial-right">右 0°</span><span class="dial-label dial-back">后 270°</span><span class="dial-label dial-left">左 180°</span>
+          <div class="dial-grid" aria-hidden="true"></div><div class="dial-trail" id="dialTrail" aria-hidden="true"></div><div id="directionPointers" aria-hidden="true"></div>
+          <span class="dial-center" aria-hidden="true">四麦</span>
+        </div>
+        <p id="detectionUpdated">方位以麦克风板为基准</p>
+      </div>
+    </section></div>
+    <section class="overview-guide" id="overviewResult">
+      <div class="overview-next"><span>建议下一步</span><button class="primary" id="overviewNext" type="button" data-ico="arrow" disabled>正在读取状态…</button><p id="overviewNextHint">正在读取本机控制状态。</p><button class="subtle-button" type="button" data-ico="arrow" data-view="live">进入实时监测与追踪</button></div>
+    </section>
+    <ol class="operation-steps" aria-label="现场操作流程">
+      <li id="stepPrepare"><button type="button" data-view="settings" data-setup="wifi"><b>01</b><strong>准备配置</strong><span id="stepPrepareNote">核对网络与模型</span></button></li>
+      <li id="stepConnect"><button type="button" data-view="device"><b>02</b><strong>连接设备</strong><span id="stepConnectNote">等待设备连接</span></button></li>
+      <li id="stepDetect"><button type="button" data-view="live"><b>03</b><strong>识别与追踪</strong><span id="stepDetectNote">等待开始检测</span></button></li>
+      <li id="stepReview"><button type="button" data-view="archive"><b>04</b><strong>保存与复核</strong><span id="stepReviewNote">停止后回看记录</span></button></li>
+    </ol>
+    <div class="readiness-grid">
+      <button type="button" class="readiness-card" data-view="settings" data-setup="wifi"><span>网络配置</span><strong id="overviewNetwork">正在读取</strong><small id="overviewNetworkNote">配置不等同于实际连通</small></button>
+      <button type="button" class="readiness-card" data-view="models"><span>诊断方案</span><strong id="overviewModel">正在读取</strong><small id="overviewModelNote">查看识别范围与校准</small></button>
+      <button type="button" class="readiness-card" data-view="settings" data-setup="storage"><span>录音保存</span><strong id="overviewStorage">正在读取</strong><small id="overviewStorageNote">查看保留规则</small></button>
+      <button type="button" class="readiness-card" data-view="device"><span>方向指示</span><strong id="overviewIndicator">等待连接</strong><small id="overviewIndicatorNote">查看灯环状态与回执</small></button>
+    </div>
+    <section class="operator-card attention-card"><div class="card-head"><h3>运行提示与待检查项</h3><span>依据当前状态更新</span></div><ul id="overviewIssues" class="operation-issues"></ul></section>
+  </section>
+
+  <section class="operator-page" id="modelsView" aria-labelledby="modelsTitle" hidden>
+    <div class="section-head"><div><h2 id="modelsTitle">模型与诊断方案</h2><p>配置下一次连接使用的模型，核对识别范围与现场校准要求。</p></div><button type="button" data-ico="play" data-view="replay">用录音验证方案</button></div>
+    <p class="control-message" id="modelConfigurationState" role="status">停止并断开后可更换；连接时应用。</p>
+    <section class="operator-card"><h3>检测数据与模型</h3>
+      <div class="control-options">
+        <label class="field">检测数据集<select id="controlDataset" disabled><option>AirCompressor</option><option>MIMII_DG</option><option>DCASE2020</option></select></label>
+        <label class="field mode-field">选择模型<select id="controlModel" disabled>
+          <optgroup label="当前流程"><option value="BearingPlayback" selected>轴承样本联调</option><option value="Industrial">通用工业诊断（验证中）</option></optgroup>
+          <optgroup label="原有模型与对照"><option value="JointAirCompressor">联合定位空压机模型</option><option value="Ensemble">Ensemble</option><option value="ImprovedConvLSTM">ImprovedConvLSTM</option><option value="Deep-CNN">Deep-CNN</option><option value="RobustAirCompressor">稳健空压机模型</option></optgroup>
+        </select></label>
+      </div>
+      <label class="field" hidden>声源发现<select id="controlSources"><option value="0" selected>自动发现</option></select></label>
+      <p class="diag-note">数据集决定模型的类别定义。声源自动发现；不需要提前指定现场有几路声音。</p>
+    </section>
+    <section class="operator-card model-scope"><div class="card-head"><h3 id="modelScopeTitle">识别范围</h3><span id="modelScopeBadge" class="pill"></span></div>
+      <p id="modelScopeDescription"></p><dl class="operator-values"><div><dt>检测与定位流程</dt><dd id="modelFlow">—</dd></div><div><dt>更新方式</dt><dd id="modelCadence">—</dd></div><div><dt>方向指示依据</dt><dd id="modelLampRule">—</dd></div><div><dt>结果含义</dt><dd id="modelResultMeaning">—</dd></div></dl>
+    </section>
+    <section class="operator-card"><h3>现场校准文件</h3><p class="diag-note">可选择已通过验证的现场校准 JSON；连接设备时随本次方案加载。刷新网页后，未应用的文件需重新选择。</p>
+      <label class="field calibration-field">选择校准 JSON（选填）<input id="controlCalibration" type="file" accept=".json,application/json" disabled></label>
+      <button id="clearCalibration" type="button" data-ico="trash" disabled>移除所选校准文件</button><p id="modelCalibrationState" class="control-message"></p>
+    </section>
+    <div class="model-actions"><button class="primary" type="button" data-ico="arrow" data-view="overview">返回总览开始工作</button><button type="button" data-ico="bulb" data-view="device">检查输入与灯环</button></div>
+  </section>
+
+  <div id="monitorView">
+    <div id="liveDetectionSlot"></div>
+
+    <section class="tracking-section" id="trackingSection" aria-labelledby="trackingTitle">
+      <div class="card-head"><h3 id="trackingTitle">故障方向与追踪</h3><span id="trackingCount">暂无当前故障轨迹</span></div>
+      <p id="trackingMessage" class="diag-note">开始检测后，按每路故障声音持续更新方向。</p>
+      <div id="activeFaultTracks" class="active-fault-tracks"></div>
+      <details id="trackingTrace"><summary>查看最近 20 秒方向变化</summary>
+        <label class="field">声源轨迹<select id="trackingSource"><option value="">暂无轨迹</option></select></label>
+        <canvas id="trackingPlot" role="img" aria-label="故障声源最近20秒的方向变化"></canvas>
+        <p class="diag-note">曲线来自本场实际方位记录；缺少证据时断开。轨迹编号不代表机器身份，方位以麦克风板为基准。</p>
+      </details>
+    </section>
+
+    <div class="console-metrics"><div><span>设备连接</span><strong id="flowConnection">未连接</strong></div><div><span>本场采集</span><strong id="flowCapture">—</strong></div><div><span>模型计算</span><strong id="flowLatency">—</strong></div><div><span>待处理 / 丢弃窗口</span><strong id="flowBacklog">—</strong></div></div>
+
+    <div class="workflow-strip" aria-label="当前检测流程" role="group">
+      <button type="button" class="flow-step" data-jump="#audioReview"><b>1</b><span>四麦采集</span></button>
+      <i aria-hidden="true"></i>
+      <button type="button" class="flow-step" data-jump="#detectionHero"><b>2</b><span>判断有无故障</span></button>
+      <i aria-hidden="true"></i>
+      <button type="button" class="flow-step" data-jump="#trackingSection"><b>3</b><span>持续更新故障方向</span></button>
+      <i aria-hidden="true"></i>
+      <button type="button" class="flow-step" data-view="device"><b>4</b><span>灯环指示</span></button>
+    </div>
+
+    <section class="recording-library" id="recordingLibrary" aria-labelledby="historyTitle" hidden>
+      <div class="history-library-head"><div><h2 id="historyTitle">记录与复核</h2><p id="historySummary"></p></div><button type="button" id="replayMode" data-ico="play" data-view="replay">离线重分析</button></div>
+      <p id="historyAvailability" class="diag-note"></p>
+      <div id="historyRecordings" class="history-recordings"></div>
+    </section>
+    <details class="diagnostics diagnosis-records" id="diagnostics"><summary>检测记录与片段回听<span>查看历史判断、模型依据和原始音频</span></summary>
+      <div class="section-head"><div><h2 id="diagTitle">检测记录</h2><p id="diagSession">开始录音后，这里会按声源显示检测结果。</p></div><span class="pill" id="diagLed" hidden></span></div>
+      <div class="diag-overview" id="diagOverview" hidden>
+        <h3 id="diagHeadline"></h3><p id="diagCounts"></p>
+        <div id="diagSources" class="diag-sources"></div>
+        <p id="diagMore" class="diag-note" hidden></p>
+      </div>
+      <div class="diagnosis-message" id="diagEmpty" role="status">等待录音。采到可用的声音后，模型会逐段检测。</div>
+      <div class="diag-content" id="diagContent" hidden>
+        <div class="workbench-card diag-detail" id="diagDetail">
+          <div class="card-head"><h3>所选片段</h3><span id="diagStatus" class="pill"></span></div>
+          <div class="window-title" id="diagLabel">请选择检测片段</div>
+          <p id="diagWindow"></p>
+          <p id="diagEvidence" class="diag-evidence" hidden></p>
+          <p class="diag-note" id="diagReason"></p>
+          <p class="diag-note" id="diagAudioNote"></p>
+          <audio id="diagAudio" controls preload="metadata" aria-label="试听这段检测用的音频" hidden></audio>
+          <details class="diag-technical" id="diagTechnical" hidden><summary>查看全部分值和音频质量</summary>
+            <p id="diagRule" class="diag-rule" hidden></p>
+            <dl class="window-metrics">
+              <div><dt>输出电平</dt><dd id="diagLevel">—</dd></div><div><dt>活动占比</dt><dd id="diagActive">—</dd></div>
+              <div><dt>缺失采样</dt><dd id="diagMissing">—</dd></div><div><dt>模型分值</dt><dd id="diagScore">—</dd></div>
+            </dl>
+            <p class="diag-note" id="diagModel"></p>
+            <canvas id="diagWaveform" aria-label="送入故障模型的音频波形" hidden></canvas>
+            <div id="diagClasses" class="diag-classes" hidden><h4>模型分值 / 判定阈值</h4><ul id="diagClassList"></ul></div>
+          </details>
+        </div>
+        <details class="workbench-card diag-history" id="diagHistory">
+          <summary>查看全部检测片段</summary>
+          <div class="control-actions diagnosis-exports"><button id="exportDiagnosisJson" type="button" data-ico="download" disabled>导出当前列表 JSON</button><button id="exportDiagnosisCsv" type="button" data-ico="download" disabled>导出当前列表 CSV</button></div>
+          <div class="card-head"><h3>时间线</h3><span id="diagTimelineRange"></span></div>
+          <div id="diagTimeline" class="diag-timeline" aria-label="按采集时间排列的诊断窗口"></div>
+          <div class="diag-controls"><label>声源<select id="diagSource"><option value="">全部声源</option></select></label>
+            <label>状态<select id="diagFilter"><option value="">全部状态</option><option value="review">候选待复核</option><option value="fault">已确认故障</option><option value="normal">已确认正常</option><option value="pending">等待结果</option><option value="unavailable">未完成</option></select></label>
+          </div>
+          <div class="table-scroll"><table class="diag-table"><thead><tr><th scope="col">采集时间</th><th scope="col">声源</th><th scope="col">方位</th><th scope="col">模型输出</th><th scope="col">模型判定</th><th scope="col">现场状态</th></tr></thead><tbody id="diagRows"></tbody></table></div>
+          <div class="diag-pages" id="diagPages" hidden><button id="diagPrev" type="button" data-ico="prev">上一页</button><span id="diagPage"></span><button id="diagNext" type="button" data-ico="next">下一页</button></div>
+        </details>
+      </div>
+    </details>
+
+    <section class="summary recording-summary" aria-label="录音状态">
+      <div class="summary-main">
+        <div><div class="phase-row"><h2 id="phaseTitle">等待录音</h2><span class="pill" id="phaseBadge">等待开始</span></div><p id="phaseHint">连接设备后点击「开始检测」。</p></div>
+        <div class="summary-stat" id="recordingTime" hidden><span class="stat-label">已录时长</span><div class="stat-value" id="captured">—<small>秒</small></div></div>
+        <button class="primary" id="openSavedRecording" type="button" data-ico="play" hidden>回听这场录音</button>
+      </div>
+      <details class="capture-details" id="captureDetails" hidden><summary>采集和处理进度</summary>
+        <div class="capture-stats"><span>已处理 <strong id="processed">—</strong></span><span>比录音慢 <strong id="backlog">—</strong></span></div>
+      </details>
+    </section>
+
+    <details class="audio-review" id="audioReview"><summary>音频与声谱<span>原始四麦回听；分离试听为辅助功能</span></summary>
+    <div class="section-head signal-heading" id="listenSection">
+      <div><h2>音频回听</h2><p id="listeningHint">实时播放最近 2 秒。录完可到「记录与复核」比较同一时间的声音。</p></div>
+      <a class="section-link" href="#diagnostics">查看检测记录 <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <section class="toolbar" aria-label="监测设置"><div class="toolbar-main">
+      <label class="field session-field"><span id="groupLabel">当前录音</span><select id="group" aria-label="录音组"><option value="">等待新录音</option></select></label>
+      <label class="check" id="followLabel"><input id="follow" type="checkbox" checked>自动跟随新录音</label>
+      <label class="field" id="startField" hidden>起始时间 / 秒<input id="start" type="number" value="0" min="0" step="0.001"></label>
+      <label class="field" id="spanField" hidden>区间 / 秒<select id="span"><option value="2">2</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select></label>
+      <label class="field" id="listenRangeField" hidden>回听范围<select id="listenRange"><option value="full">整场音轨</option><option value="segment">同一时间片段</option></select></label>
+      <button id="refresh" type="button" data-ico="refresh">刷新</button>
+    </div>
+    <details class="display-settings"><summary>刷新和图表设置</summary><div class="analysis-controls">
+      <label>刷新间隔<select id="rate"><option value="250" selected>0.25 秒</option><option value="500">0.5 秒</option><option value="1000">1 秒</option><option value="3000">3 秒</option><option value="0">暂停自动刷新</option></select></label>
+      <label>最高频率<select id="maxHz"><option value="4000">4 kHz</option><option value="8000" selected>8 kHz</option><option value="12000">12 kHz</option><option value="24000">24 kHz</option></select></label>
+      <label>分析窗<select id="fft"><option value="1024">1024</option><option value="2048" selected>2048</option><option value="4096">4096</option></select></label>
+      <label>波形范围<select id="amplitude"><option value="1">±1 FS</option><option value=".25" selected>±0.25 FS</option><option value=".05">±0.05 FS</option></select></label>
+      <div class="legend">声谱色标 <span>−100</span><div class="gradient"></div><span>0 dBFS</span></div>
+    </div></details></section>
+
+    <div class="connection-note" id="notice" role="status" hidden></div>
+    <label class="check separated-toggle"><input id="showSeparated" type="checkbox">显示分离试听音轨（辅助，不参与当前故障判定）</label>
+    <div class="workspace" id="panels"></div>
+    </details>
+
+  </div>
+
+
+  <section class="operator-page" id="deviceView" aria-labelledby="deviceTitle" hidden>
+    <div class="section-head"><div><h2 id="deviceTitle">设备与链路调试</h2><p>读取板端回执，检查四麦输入和本机运行状态。</p></div><button id="probeDevice" type="button" data-ico="search" disabled>读取设备状态</button></div>
+    <p id="probeResult" class="control-message" role="status">先连接设备，再读取板端状态；不会另开录音连接。</p>
+    <div class="operator-card-grid">
+      <section class="operator-card"><h3>板端信息</h3><dl class="operator-values">
+        <div><dt>连接状态</dt><dd id="deviceConnection">未连接</dd></div><div><dt>板子 IP</dt><dd id="deviceIp">—</dd></div>
+        <div><dt>协议版本</dt><dd id="deviceProtocol">—</dd></div><div><dt>Wi-Fi 信号</dt><dd id="deviceSignal">—</dd></div>
+        <div><dt>缓冲容量 / 帧</dt><dd id="deviceBuffers">—</dd></div><div><dt>最近回执</dt><dd id="deviceSeen">—</dd></div>
+      </dl></section>
+      <section class="operator-card"><h3>本次监测的灯环指示</h3><p id="indicatorRuntime">连接设备后可操作</p>
+        <button id="toggleIndicator" type="button" data-ico="bulb" disabled>关闭本次故障指示</button>
+        <p class="diag-note">开关只控制故障方向指示，声音检测继续运行。重新启用后，由新的可信故障结果驱动灯位。</p>
+        <p class="diag-note">蓝色采集状态灯与故障方向灯分别表示采集和故障状态。</p>
+      </section>
+    </div>
+    <section class="operator-card"><div class="card-head"><h3>四麦实时输入</h3><span>右 / 左 / 前 / 后</span></div>
+      <p class="diag-note">开始检测后显示各通道实际电平、削波和变化情况；无变化需结合现场声音检查。</p><div id="microphoneChannels" class="microphone-grid"></div>
+    </section>
+    <section class="operator-card"><div class="card-head"><h3>本机软件与空间检查</h3><button id="refreshHealth" type="button" data-ico="shield">检查系统</button></div>
+      <p id="healthSummary" class="control-message" role="status">尚未检查</p><div id="healthChecks" class="health-checks"></div>
+      <dl class="operator-values"><div><dt>磁盘剩余空间</dt><dd id="healthDisk">—</dd></div><div><dt>保留录音场次</dt><dd id="healthRecordings">—</dd></div><div><dt>当前项目</dt><dd id="healthProject">—</dd></div></dl>
+      <details><summary>运行依赖</summary><p id="healthDependencies" class="diag-note"></p></details>
+      <p class="diag-note">此检查验证本机配置。板子供电、麦克风输入和灯环需结合板端回执与现场测试确认。</p>
+    </section>
+  </section>
+  <section class="operator-page" id="settingsView" aria-labelledby="settingsTitle" hidden>
+    <div class="section-head"><div><h2 id="settingsTitle">系统设置</h2><p>管理网络、灯环安装与录音保留；模型及现场校准在「模型与诊断」中配置。</p></div></div>
+    <details class="device-settings" id="deviceSettings" open><summary>网络、安装与存储策略</summary>
+    <details class="wifi-setup" id="indicatorSetup"><summary>默认故障指示与安装校正</summary>
+      <form id="indicatorForm"><label class="check"><input id="indicatorDefault" type="checkbox" checked>连接后默认启用故障方向灯</label>
+        <label class="field">灯环安装偏移 / 格<input id="indicatorOffset" type="number" min="-18" max="18" step="1" value="0" required></label>
+        <p class="diag-note">每格约 10°；正数逆时针，负数顺时针。用于修正灯环与麦克风的安装偏移。</p>
+        <button id="saveIndicator" type="submit" data-ico="save" disabled>保存默认指示设置</button>
+        <p id="indicatorSettingsMessage" class="control-message" role="status">停止并断开监测后可保存，下一次连接生效。</p>
+      </form>
+    </details>
+    <details class="wifi-setup" id="storageSetup">
+      <summary>自动清理与录音保存</summary>
+      <form id="storageForm">
+        <label class="check"><input id="autoCleanup" type="checkbox" checked>开启自动清理旧录音与检测记录</label>
+        <p id="storagePolicy" class="control-message">正在读取保存规则…</p>
+        <details class="storage-details"><summary>保留时间与空间上限</summary>
+          <div class="storage-options">
+            <label class="field">正常片段保留 / 分钟<input id="normalRetention" type="number" min="0.1" step="any" value="10" required></label>
+            <label class="field">故障片段保留 / 天<input id="faultRetention" type="number" min="0.01" step="any" value="7" required></label>
+            <label class="field">待复核片段保留 / 小时<input id="reviewRetention" type="number" min="0.01" step="any" value="24" required></label>
+            <label class="field">待复核容量上限 / GB<input id="reviewQuota" type="number" min="0.01" step="any" value="1" required></label>
+            <label class="field">录音总容量上限 / GB<input id="storageQuota" type="number" min="0.01" step="any" value="10" required></label>
+            <label class="field">最低剩余空间 / GB<input id="storageFree" type="number" min="0" step="any" value="5" required></label>
+          </div>
+        </details>
+        <p class="control-message">开启后，到期或超过容量上限的旧记录会自动清理。需要长期保存的录音请先导出。新采集会保存完整原始四麦音频。</p>
+        <div class="control-actions"><button id="saveStorage" type="submit" data-ico="save" disabled>保存清理设置</button></div>
+        <p id="storageMessage" class="control-message" role="status">修改前请先停止并断开监测，保存后下次连接生效。</p>
+      </form>
+    </details>
+    <details id="wifiSetup" class="wifi-setup">
+      <summary><span>Wi-Fi 配置</span><span id="wifiInfo">正在读取…</span></summary>
+      <div class="wifi-content">
+        <p>首次配网、更换热点或刷新板子 IP 时，请连接板子的 USB 数据线。录音使用 Wi-Fi。</p>
+        <form id="wifiForm">
+          <label class="field">板子串口<select id="wifiPort"><option value="">自动选择</option></select></label>
+          <label class="field">Wi-Fi 名称<input id="wifiName" type="text" placeholder="输入 Wi-Fi 名称" maxlength="32" autocomplete="off" required></label>
+          <label class="field">Wi-Fi 密码<input id="wifiPassword" type="password" placeholder="开放网络可留空" maxlength="63" autocomplete="off"></label>
+          <div class="control-actions">
+            <button id="scanWifiPorts" type="button" data-ico="search">查找串口</button>
+            <button id="refreshWifiIp" type="button" data-ico="refresh" disabled>刷新板子 IP</button>
+            <button class="primary" id="saveWifi" type="submit" data-ico="wifi" disabled>配置 Wi-Fi</button>
+          </div>
+        </form>
+        <p id="wifiMessage" class="control-message" role="status" hidden></p>
+      </div>
+    </details>
+    </details>
+  </section>
+
+  <section class="workbench-card replay-view" id="replayView" aria-labelledby="replayTitle" hidden>
+    <div class="replay-info"><div class="replay-breadcrumb"><button type="button" data-view="archive">← 返回记录与复核</button><span>记录与复核 / 离线重分析</span></div><h2 id="replayTitle">离线重分析</h2><p>选择一段已保存的原始四麦录音，重新运行故障检测与方向定位。完成后可在记录与复核中检查检测记录和原始声音。</p></div>
+    <form id="replayForm" class="replay-form">
+      <label class="replay-file">原始录音 WAV <input id="replayFile" type="file" accept=".wav,audio/wav" required></label>
+      <div class="replay-options">
+        <label>回放数据集<select id="replayDataset"><option>AirCompressor</option><option>MIMII_DG</option><option>DCASE2020</option></select></label>
+<label>回放模型<select id="replayModel"><option value="BearingPlayback">轴承样本联调</option><option value="Industrial">通用工业诊断（验证中）</option><option value="JointAirCompressor">联合定位空压机模型</option><option>Ensemble</option><option>ImprovedConvLSTM</option><option>Deep-CNN</option><option value="RobustAirCompressor">稳健空压机模型</option></select></label>
+        <label hidden>声源发现<select id="replaySources"><option value="0" selected>自动发现</option><option value="3">3 路</option><option value="2">2 路</option><option value="1">1 路</option></select></label>
+        <button class="primary" id="replayRun" type="submit" data-ico="play">运行回放</button>
+      </div>
+      <p class="diag-note">离线分析会占用本机算力；实时监测仍独立运行，顶部保留当前故障提示。</p>
+      <p class="replay-format">48 kHz · PCM16 · 四通道 · 最大 128 MiB</p>
+    </form>
+    <div class="replay-progress"><span id="replayState" role="status">等待选择录音</span><a id="replayResult" class="primary text-button" hidden>打开分析结果</a></div>
+    <details id="replayLogPanel" hidden><summary>运行信息</summary><pre id="replayLog"></pre></details>
+  </section>
+
+  <footer><span>关闭网页标签页会继续录音，录完请点击「停止并保存」。</span><span>四麦阵列 · 听声辨位</span></footer>
+  </main>
+</div>
+</div>
+<script src="/workbench.js?v=console5"></script><script src="/operator_console.js?v=console6"></script><script src="/monitor.js?v=console6"></script><script src="/monitor_control.js?v=console4"></script>
+<script>
+/* 交互层：微尘粒子、运动轨迹、过渡反馈。
+   只做视觉增强，不参与任何业务状态；所有 DOM ID 与业务脚本保持不变。
+   性能约束：粒子数按视口面积封顶 34；页面隐藏时停帧；系统开启「减少动态效果」时不启动。 */
+(function(){
+  'use strict';
+  var calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var fine=window.matchMedia('(pointer: fine)');
+
+  /* ---------- 1. 微尘粒子：柔和漂浮 + 拖尾轨迹 ---------- */
+  var canvas=document.getElementById('dustCanvas');
+  if(canvas&&canvas.getContext&&!calm.matches){
+    var ctx=canvas.getContext('2d'),w=0,h=0,ratio=1,dots=[],frame=0,raf=0,lastFrame=0;
+    var tones=['47,174,157','91,157,240','155,140,240','246,163,107'];
+    /* 每种色调预渲染一张柔光贴图，绘制时只做 drawImage，避免逐帧建渐变 */
+    var sprites=tones.map(function(tone){
+      var s=document.createElement('canvas'),sr=64;
+      s.width=s.height=sr*2;
+      var g=s.getContext('2d'),gr=g.createRadialGradient(sr,sr,0,sr,sr,sr);
+      gr.addColorStop(0,'rgba('+tone+',.95)');
+      gr.addColorStop(.4,'rgba('+tone+',.42)');
+      gr.addColorStop(1,'rgba('+tone+',0)');
+      g.fillStyle=gr;g.fillRect(0,0,sr*2,sr*2);
+      return s;
+    });
+
+    function resize(){
+      ratio=Math.min(window.devicePixelRatio||1,2);
+      w=window.innerWidth;h=window.innerHeight;
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+      canvas.style.width=w+'px';canvas.style.height=h+'px';
+      var want=Math.max(16,Math.min(48,Math.round(w*h/36000)));
+      while(dots.length<want)dots.push(seed({},true));
+      if(dots.length>want)dots.length=want;
+    }
+    function seed(d,anywhere){
+      d.x=Math.random()*w;d.y=anywhere?Math.random()*h:h+20;
+      d.vx=(Math.random()-.5)*.16;d.vy=-(.06+Math.random()*.2);
+      d.r=1.8+Math.random()*2.8;d.a=.3+Math.random()*.34;
+      d.ti=(Math.random()*tones.length)|0;d.tone=tones[d.ti];
+      d.px=d.x;d.py=d.y;d.ph=Math.random()*6.28;
+      return d;
+    }
+    function step(now){
+      raf=requestAnimationFrame(step);
+      /* 限帧到约 30fps：粒子在玻璃面板背后，每帧都会触发面板重新计算背景模糊，
+         降帧后观感更柔和，也不会让面板上的文字出现细微闪动。 */
+      if(now-lastFrame<32)return;
+      lastFrame=now;
+      frame++;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.clearRect(0,0,w,h);
+      for(var i=0;i<dots.length;i++){
+        var d=dots[i];
+        d.px=d.x;d.py=d.y;
+        d.ph+=.012;
+        d.x+=d.vx+Math.sin(d.ph)*.12;d.y+=d.vy;
+        if(d.y<-24||d.x<-24||d.x>w+24){seed(d,false);continue;}
+        /* 拖尾：上一帧到这一帧的渐隐线段（运动轨迹） */
+        ctx.strokeStyle='rgba('+d.tone+','+(d.a*.5).toFixed(3)+')';
+        ctx.lineWidth=d.r*.8;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(d.px,d.py);ctx.lineTo(d.x,d.y);ctx.stroke();
+        ctx.globalAlpha=d.a;
+        ctx.drawImage(sprites[d.ti],d.x-d.r*3,d.y-d.r*3,d.r*6,d.r*6);
+        ctx.globalAlpha=1;
+      }
+    }
+    function start(){if(!raf&&!document.hidden)raf=requestAnimationFrame(step);}
+    function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+    resize();
+    window.addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+    start();
+  }
+
+  /* ---------- 2. 页内跳转按钮组：平滑滚动 + 目标高亮 ---------- */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('[data-jump]'):null;
+    if(!t)return;
+    var el=document.querySelector(t.getAttribute('data-jump'));
+    if(!el)return;
+    var details=el.closest('details');
+    if(details&&!details.open)details.open=true;
+    el.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});
+    el.classList.remove('jump-flash');
+    void el.offsetWidth;
+    el.classList.add('jump-flash');
+  });
+
+  /* ---------- 3. 按钮点击涟漪反馈 ----------
+     注意：涟漪需要 overflow:hidden 才能裁在按钮内，但侧栏 .tab 的选中指示条
+     （::after, left:-16px）本来就画在按钮盒子外面，一旦被内联 overflow:hidden
+     裁掉，点过一次导航后选中条就消失了。因此跳过这两类。 */
+  if(fine.matches&&!calm.matches){
+    document.addEventListener('pointerdown',function(e){
+      var b=e.target.closest?e.target.closest('button'):null;
+      if(!b||b.disabled)return;
+      if(b.classList.contains('tab')||b.classList.contains('anchor'))return;
+      if(getComputedStyle(b).position==='static')b.style.position='relative';
+      if(getComputedStyle(b).overflow!=='hidden')b.style.overflow='hidden';
+      var r=b.getBoundingClientRect(),rip=document.createElement('span');
+      rip.className='ripple';
+      var size=Math.max(r.width,r.height)*1.1;
+      rip.style.width=rip.style.height=size+'px';
+      rip.style.left=(e.clientX-r.left-size/2)+'px';
+      rip.style.top=(e.clientY-r.top-size/2)+'px';
+      b.appendChild(rip);
+      setTimeout(function(){rip.remove();},620);
+    },{passive:true});
+  }
+
+  /* ---------- 3b. 按钮语气与忙碌态 ----------
+     业务脚本每轮询会重写部分按钮的 textContent（且写入相同值也会产生 mutation），
+     所以这里只在「算出来的值真的变了」时才写属性，避免重复写入造成抖动。
+     语气与忙碌态都从按钮文字推导，不改任何业务逻辑。 */
+  var BUSY_RE=/^(正在|等待)/;
+  var DANGER_RE=/(断开|移除|删除|关闭)/;
+  /* 这些容器里的按钮要么是文字链接、要么是卡片/导航，文字由数据决定，
+     不参与语气与忙碌态推断（表格链接另有 CSS 兜底，这里直接跳过更干净）。 */
+  var SKIP='.diag-table,.status-cluster,.nav,.operation-steps,.workflow-strip,.diag-sources,.diag-timeline,.readiness-grid';
+  /* 数据生成的按钮：按「所在容器 + 文字语义」补图标，不改业务 JS。
+     文字对不上就不加图标（宁可没图标，也不要配错）。 */
+  var ICON_RULES=[
+    {scope:'.diag-table button',match:null,ico:'clock'},          /* 每行唯一按钮：时间范围 */
+    {scope:'.history-actions button',match:'查看检测',ico:'eye'},
+    {scope:'.history-actions button',match:'打开录音',ico:'play'}
+  ];
+  var syncIcons=function(){
+    for(var r=0;r<ICON_RULES.length;r++){
+      var rule=ICON_RULES[r],list=document.querySelectorAll(rule.scope);
+      for(var i=0;i<list.length;i++){
+        var b=list[i],t=(b.textContent||'').trim();
+        if(rule.match&&t!==rule.match)continue;
+        if(b.getAttribute('data-ico')!==rule.ico)b.setAttribute('data-ico',rule.ico);
+      }
+    }
+  };
+  var syncButtons=function(){
+    var list=document.querySelectorAll('button');
+    for(var i=0;i<list.length;i++){
+      var b=list[i];
+      if(b.closest(SKIP))continue;
+      var t=(b.textContent||'').trim();
+      var busy=BUSY_RE.test(t)?'true':'';
+      if(busy){if(b.getAttribute('data-busy')!==busy)b.setAttribute('data-busy',busy);}
+      else if(b.hasAttribute('data-busy'))b.removeAttribute('data-busy');
+      var tone=DANGER_RE.test(t)?'danger':'';
+      if(tone){if(b.getAttribute('data-tone')!==tone)b.setAttribute('data-tone',tone);}
+      else if(b.hasAttribute('data-tone'))b.removeAttribute('data-tone');
+    }
+    syncIcons();
+  };
+  var syncQueued=false;
+  var queueSync=function(){
+    if(syncQueued)return;
+    syncQueued=true;
+    requestAnimationFrame(function(){syncQueued=false;syncButtons();});
+  };
+  if(window.MutationObserver){
+    new MutationObserver(queueSync).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  syncButtons();
+
+  /* ---------- 4. 方向指针的运动轨迹：指针转动时留下渐隐弧 ----------
+     注意：业务脚本每 0.25 秒会重写一次指针的 style.transform（值可能完全没变），
+     而 setAttribute 写入相同值同样会产生 mutation record。因此这里必须比对角度，
+     只有指针真的转动了才重播轨迹动画，否则弧光会每帧闪烁。 */
+  var trail=document.getElementById('dialTrail'),pointers=document.getElementById('directionPointers');
+  if(trail&&pointers&&window.MutationObserver){
+    var lastAngle=null,lastCount=-1;
+    var sync=function(){
+      var list=pointers.querySelectorAll('.direction-pointer');
+      if(!list.length){if(lastCount!==0){lastCount=0;lastAngle=null;trail.classList.remove('run');trail.style.opacity='0';}return;}
+      var p=list[0],m=/rotate\(([-\d.]+)deg\)/.exec(p.style.transform||'');
+      if(!m){if(lastCount!==0){lastCount=0;lastAngle=null;trail.classList.remove('run');trail.style.opacity='0';}return;}
+      /* 指针用 CSS rotate（0° 指向屏幕右侧）；conic-gradient 以正上方为 0°，故整体 +90° */
+      var a=parseFloat(m[1]);
+      if(!Number.isFinite(a))return;
+      /* 角度差不足 1° 视为未转动；指针数量变化时也重播一次 */
+      if(list.length===lastCount&&lastAngle!==null&&Math.abs(a-lastAngle)<1)return;
+      lastAngle=a;lastCount=list.length;
+      trail.style.setProperty('--from',(a-52+90)+'deg');
+      trail.style.setProperty('--to',(a+90)+'deg');
+      trail.classList.remove('run');void trail.offsetWidth;trail.classList.add('run');
+    };
+    new MutationObserver(sync).observe(pointers,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+    sync();
+  }
+
+  /* ---------- 5. 检测主卡状态切换时的呼吸反馈 ----------
+     同理：业务脚本每轮询都会写一次 data-state，值没变也照样产生 mutation record。
+     用 attributeOldValue 比对，只有状态真的切换时才播放一次缩放与光扫。 */
+  var hero=document.getElementById('detectionHero');
+  if(hero&&window.MutationObserver){
+    new MutationObserver(function(list){
+      for(var i=0;i<list.length;i++){
+        var rec=list[i];
+        if(rec.attributeName!=='data-state')continue;
+        if(rec.oldValue===hero.getAttribute('data-state'))continue;
+        hero.classList.remove('state-shift');void hero.offsetWidth;hero.classList.add('state-shift');
+      }
+    }).observe(hero,{attributes:true,attributeOldValue:true,attributeFilter:['data-state']});
+  }
+})();
+</script>
+</body></html>

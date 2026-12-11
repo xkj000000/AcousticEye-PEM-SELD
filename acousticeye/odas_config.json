@@ -1,0 +1,8 @@
+{
+  "min_elevation_deg": 0.0,
+  "max_elevation_deg": 8.0,
+  "activity_smoothing_seconds": 0.1,
+  "activity_probability_threshold": 0.5,
+  "activity_floor_dbfs": -65.0,
+  "activity_release_seconds": 0.2
+}
