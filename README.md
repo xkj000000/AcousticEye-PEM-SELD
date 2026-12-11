@@ -21,7 +21,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r fault_diagnosis_system/requirements.txt -r acousticeye/tools/requirements-audio.txt
 ```
 
-连接硬件前请按 [Wi-Fi 配置说明](acousticeye/docs/wifi_setup.md) 完成配网，并参考 [操作台框架](acousticeye/docs/operator_console.md) 选择运行模式。固件使用 ESP-IDF；构建与硬件说明见 [固件 README](acousticeye/README.md)。分离后端另见 `acousticeye/tools/requirements-separation.txt` 及对应文档。
+连接硬件前请按 [Wi-Fi 配置说明](acousticeye/docs/wifi_setup.md) 完成配网，并参考 [操作台框架](acousticeye/docs/operator_console.md) 选择运行模式。固件使用 ESP-IDF；构建与硬件说明见 [固件 README](acousticeye/README.md)。当前分析后端就在本项目内：`bridge/` 负责监测、联合定位与校准，`fault_diagnosis_system/` 负责故障识别，`acousticeye/tools/` 包含音频采集、处理及分离实现；这些源码均已上传。`acousticeye/tools/requirements-separation.txt` 是分离模块使用的第三方 Python 依赖清单，并非后端源码位置，也不表示需要另一个旧项目文件夹。
 
 本仓库包含 `models/` 下现有的小型诊断模型和支持数据；不包含公开原始数据集、现场录音、训练缓存、构建产物、虚拟环境、本机配网凭据和大型预训练 checkpoint。BEATs 等模式需要另行准备对应预训练权重；轴承参考联调需要本机提供指定参考 WAV。完整模型与数据未准备时，克隆后不能直接完成所有诊断模式。Notebook 已移除运行输出，原始本机文件保持不变。
 
